@@ -1,0 +1,159 @@
+# Language profile: Dutch
+#
+# Everything language-specific lives in this one file. For a new language:
+# copy this file to languages/<code>.toml (e.g. languages/de.toml), edit it,
+# and start the app with:  python app.py --lang de
+#
+# Note: FUTO's autocorrect only knows the letters a-z. This therefore works for
+# languages in the Latin script; accents are "folded" away on the input side
+# (see [accents]) and the model learns to put them back.
+
+code = "nl"          # taalcode zoals FUTO hem gebruikt
+name = "Nederlands"  # naam in de app
+
+# ── About the model ─────────────────────────────────────────────────────────
+# Written into the .gguf file; FUTO shows it in the model details.
+# All fields are optional.
+[model]
+description = "Dutch next-word prediction and autocorrect model for FUTO Keyboard (keyboard-lm-nl)."
+author = "Lucas Bonsel"
+license = "CC-BY-NC-4.0"
+
+# ── Accents ─────────────────────────────────────────────────────────────────
+# Every accented letter used in this language -> what you type without it.
+# Lower case only; upper case follows automatically. A letter with an accent
+# that is NOT listed here (ß, ł, ã ...) makes a line get rejected.
+[accents]
+"à" = "a"
+"á" = "a"
+"â" = "a"
+"ä" = "a"
+"è" = "e"
+"é" = "e"
+"ê" = "e"
+"ë" = "e"
+"ì" = "i"
+"í" = "i"
+"î" = "i"
+"ï" = "i"
+"ò" = "o"
+"ó" = "o"
+"ô" = "o"
+"ö" = "o"
+"ù" = "u"
+"ú" = "u"
+"û" = "u"
+"ü" = "u"
+"ç" = "c"
+"ñ" = "n"
+"ĳ" = "ij"
+
+# ── Language detection ──────────────────────────────────────────────────────
+# A line is only kept if it contains at least one of these words. Pick words
+# typical of this language that are NOT common in English/French/German
+# (so no "de", "en", "in", "is", "we", "van", "die").
+[detect]
+function_words = [
+  "het", "een", "niet", "zijn", "maar", "ook", "wordt", "worden", "deze",
+  "naar", "bij", "heeft", "hebben", "wel", "nog", "geen", "kunnen", "moet",
+  "omdat", "want", "dus", "veel", "meer", "alleen", "ik", "jij", "jullie",
+  "mijn", "hoe", "waarom", "wanneer", "waar", "welke", "toch", "gewoon",
+  "eigenlijk", "misschien", "dat", "wat", "zo", "ze", "er", "op", "voor",
+  "aan", "uit", "over",
+]
+
+# ── Abbreviations ───────────────────────────────────────────────────────────
+# Written out in full in the training text.
+[abbreviations]
+"bijv." = "bijvoorbeeld"
+"bv." = "bijvoorbeeld"
+"d.w.z." = "dat wil zeggen"
+"o.a." = "onder andere"
+"m.b.t." = "met betrekking tot"
+"i.p.v." = "in plaats van"
+"z.s.m." = "zo snel mogelijk"
+"enz." = "enzovoort"
+"ca." = "circa"
+"evt." = "eventueel"
+
+# ── Data sources (Hugging Face) ─────────────────────────────────────────────
+# key     : name in the app
+# path    : dataset on huggingface.co
+# config  : subset (language); leave out if there is none
+# field   : field holding the text; "a.b" for a field inside a field
+# limit   : how many lines the app downloads (leave out = all)
+# files   : (optional) only use this file of the dataset
+[[sources]]
+key = "fineweb2"
+path = "HuggingFaceFW/fineweb-2"
+config = "nld_Latn"
+field = "text"
+limit = 20_000_000
+
+[[sources]]
+key = "opensubtitles"
+path = "yhavinga/open_subtitles_en_nl"
+field = "translation.nl"
+files = "train.jsonl.gz"
+
+[[sources]]
+key = "c4"
+path = "allenai/c4"
+config = "nl"
+field = "text"
+limit = 5_000_000
+
+[[sources]]
+key = "wikipedia"
+path = "wikimedia/wikipedia"
+config = "20231101.nl"
+field = "text"
+limit = 3_000_000
+
+# ── Test cases for 09_eval ──────────────────────────────────────────────────
+# accents  : [typed without accents, correct word]. Pick words whose
+#            accent-less form is not itself a common word.
+# next_word: [what you typed so far, expected next word]
+[benchmarks]
+accents = [
+  ["ideeen", "ideeën"],
+  ["belgie", "België"],
+  ["cafe", "café"],
+  ["reunie", "reünie"],
+  ["ruine", "ruïne"],
+  ["coordinatie", "coördinatie"],
+  ["financiele", "financiële"],
+  ["geinteresseerd", "geïnteresseerd"],
+]
+next_word = [
+  ["Verenigde", "Staten"],
+  ["Europese", "Unie"],
+  ["Met vriendelijke", "groet"],
+  ["tot", "ziens"],
+  ["Tweede", "Kamer"],
+  ["van harte", "gefeliciteerd"],
+]
+
+# ── Extra sentences via Ollama (optional) ───────────────────────────────────
+# {n} and {topic} are filled in. The prompt is in the profile's language.
+[synthetic]
+prompt = """Schrijf {n} natuurlijke, informele zinnen in het Nederlands over: {topic}. \
+Schrijf zoals mensen echt typen in een appje of mail. \
+Elke zin op een eigen regel, zonder nummering en zonder streepjes ervoor. \
+Gebruik gewone Engelse leenwoorden waar dat natuurlijk is."""
+topics = [
+  "appjes naar vrienden en familie",
+  "afspraken maken en plannen",
+  "technologie en computers",
+  "koken en boodschappen",
+  "sport en vrije tijd",
+  "reizen en vakantie",
+  "gezondheid en de huisarts",
+  "werk en kantoor",
+  "school en studie",
+  "geldzaken en online bestellen",
+  "sociale media",
+  "films en series",
+  "het nieuws en de politiek",
+  "het weer en het verkeer",
+]

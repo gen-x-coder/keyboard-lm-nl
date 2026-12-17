@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+.ruff_cache/
+
+# Project data & artifacts (large, regenerated)
+work/
+tools/*
+!tools/README.txt
+*.part
+data/
+models/
+*.gguf
+*.model
+*.vocab

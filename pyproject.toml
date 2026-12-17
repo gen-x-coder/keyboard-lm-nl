@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["keyboard_lm", "cli"]
+
+[project]
+name = "keyboard-lm-nl"
+version = "0.3.0"
+description = "Train next-word prediction and autocorrect models for FUTO Keyboard (GGUF): Dutch first, any Latin-script language via a profile."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+# tqdm is the only always-on runtime dependency: the CLIs use it for progress
+# bars. It is pure-Python and tiny, so it stays out of the heavy [train] extra.
+dependencies = ["tqdm>=4"]
+
+# Heavy ML deps live in an optional group: the pure `keyboard_lm` library and the
+# whole test suite run without them (tests inject fakes at the heavy boundaries).
+[project.optional-dependencies]
+train = [
+    "torch",
+    "transformers>=4.49,<5",
+    "datasets",
+    "sentencepiece",
+    "gguf",
+    "numpy",
+]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "coverage[toml]",
+    "hypothesis",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+branch = true
+source = ["keyboard_lm", "cli"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# User-facing Dutch UI strings read better unwrapped.
+"app.py" = ["E501"]

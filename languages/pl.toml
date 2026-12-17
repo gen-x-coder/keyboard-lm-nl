@@ -1,0 +1,101 @@
+# Language profile: Polish - taken from keyboard-lm-pl (arek), as a second
+# example of what another language looks like. See languages/nl.toml for help.
+
+code = "pl"
+name = "Polski"
+
+[model]
+description = "Polish prediction and autocorrect model (profile from keyboard-lm-pl)."
+license = "CC-BY-NC-4.0"
+
+[accents]
+"ą" = "a"
+"ć" = "c"
+"ę" = "e"
+"ł" = "l"
+"ń" = "n"
+"ó" = "o"
+"ś" = "s"
+"ź" = "z"
+"ż" = "z"
+
+[detect]
+# In Polish, any accented letter is already a strong sign the line is Polish.
+accents_mark_language = true
+function_words = [
+  "jest", "nie", "się", "że", "oraz", "który", "która", "które", "dla", "jak",
+  "lub", "ale", "czy", "ponieważ", "dlatego", "też", "już", "tylko", "bardzo",
+  "gdzie", "kiedy", "więc", "mam", "masz", "jestem", "na", "do", "od", "po", "za",
+]
+
+[abbreviations]
+"np." = "na przykład"
+"tj." = "to jest"
+"tzn." = "to znaczy"
+"tzw." = "tak zwany"
+"itd." = "i tak dalej"
+"itp." = "i tym podobne"
+"m.in." = "między innymi"
+"ok." = "około"
+"godz." = "godzina"
+"ul." = "ulica"
+
+[[sources]]
+key = "fineweb2"
+path = "HuggingFaceFW/fineweb-2"
+config = "pol_Latn"
+field = "text"
+limit = 20_000_000
+
+[[sources]]
+key = "c4"
+path = "allenai/c4"
+config = "pl"
+field = "text"
+limit = 5_000_000
+
+[[sources]]
+key = "wikipedia"
+path = "wikimedia/wikipedia"
+config = "20231101.pl"
+field = "text"
+limit = 3_000_000
+
+[benchmarks]
+accents = [
+  ["lozko", "łóżko"],
+  ["zazolc", "zażółć"],
+  ["gesla", "gęślą"],
+  ["jazn", "jaźń"],
+  ["wezmy", "weźmy"],
+  ["milosc", "miłość"],
+  ["piesc", "pięść"],
+  ["zrodlo", "źródło"],
+]
+next_word = [
+  ["Stanów", "Zjednoczonych"],
+  ["Unii", "Europejskiej"],
+  ["dzień", "dobry"],
+  ["do", "widzenia"],
+  ["wszystkiego", "najlepszego"],
+  ["na", "przykład"],
+]
+
+[synthetic]
+prompt = """Napisz {n} naturalnych, potocznych zdań po polsku na temat: {topic}. \
+Każde zdanie w osobnej linii, bez numeracji i bez myślników na początku. \
+Używaj typowych zapożyczeń i terminów technicznych tam, gdzie to naturalne."""
+topics = [
+  "codzienna rozmowa",
+  "technologia i komputery",
+  "gotowanie i przepisy",
+  "sport i rekreacja",
+  "podróże i turystyka",
+  "zdrowie i medycyna",
+  "praca i biuro",
+  "szkoła i edukacja",
+  "finanse i zakupy",
+  "media społecznościowe",
+  "filmy i seriale",
+  "polityka i wiadomości",
+]
