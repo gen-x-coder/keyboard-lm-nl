@@ -40,7 +40,7 @@ example).
 
 ## Just want the model?
 
-Download `nl-Q6_K.gguf` from the [Releases](../../releases) page, then on your phone:
+Download `nl-Q6_K.gguf` from [Hugging Face](https://huggingface.co/deliciousagony/keyboard-lm-nl/tree/main), then on your phone:
 FUTO Keyboard → Settings → **Languages & Models** → Dutch → transformer model → import the file,
 and switch on **Transformer LM** under text prediction.
 
