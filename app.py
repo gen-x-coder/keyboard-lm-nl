@@ -393,10 +393,18 @@ class App:
         self.finish()
         return result
 
+    def _lang_arg(self) -> str:
+        """How the scripts find the same profile: its code for a bundled one,
+        else the file itself (a profile given as a path, e.g. a test copy)."""
+        path = self.lang.path
+        if path is None or path.resolve().parent == language.LANGUAGES_DIR:
+            return self.lang.code
+        return str(path.resolve())
+
     def run_step(self, step: pl.Step) -> str:
         argv = [
             sys.executable, "-u", str(ROOT / step.script), *step.args,
-            *pl.extra_args(step, self.status), "--lang", self.lang.code,
+            *pl.extra_args(step, self.status), "--lang", self._lang_arg(),
         ]  # fmt: skip
         env = dict(os.environ, KBLM_UI="1", PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
         env.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")

@@ -16,7 +16,7 @@ def test_status_shows_plan_and_adopts_existing_downloads(tmp_path, capsys, monke
     assert "Next step: Download opensubtitles" in out
 
 
-def test_talen_lists_profiles(capsys):
+def test_languages_lists_profiles(capsys):
     assert app.main(["--languages"]) == 0
     out = capsys.readouterr().out
     assert "nl" in out and "Nederlands" in out and "Polski" in out
@@ -30,7 +30,7 @@ def test_bad_language_and_unknown_step(tmp_path, capsys, monkeypatch):
     assert "Choose from: download:fineweb2" in capsys.readouterr().out
 
 
-def test_opnieuw_download_removes_the_file_so_it_is_fetched_again(tmp_path, capsys, monkeypatch):
+def test_redo_download_removes_the_file_so_it_is_fetched_again(tmp_path, capsys, monkeypatch):
     monkeypatch.chdir(tmp_path)
     raw = tmp_path / "work" / "nl" / "raw"
     raw.mkdir(parents=True)
@@ -57,3 +57,16 @@ def test_find_llama_quantize(tmp_path, monkeypatch):
 def test_clip_counts_visible_characters_only():
     assert app._clip("abcdef", 3) == "abc"
     assert app._clip("\x1b[32mabcdef\x1b[0m", 2) == "\x1b[32mab\x1b[0m"
+
+
+def test_scripts_get_the_same_profile_as_the_app(tmp_path):
+    from keyboard_lm import language
+    from keyboard_lm import pipeline as pl
+
+    opts = pl.Options(workdir=tmp_path)
+    bundled = app.App(language.load("nl"), opts, app.Term())
+    assert bundled._lang_arg() == "nl"
+    copy = tmp_path / "mine.toml"
+    copy.write_text((language.LANGUAGES_DIR / "nl.toml").read_text("utf-8"), "utf-8")
+    custom = app.App(language.load(str(copy)), opts, app.Term())
+    assert custom._lang_arg() == str(copy.resolve())

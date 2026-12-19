@@ -5,7 +5,8 @@ A *step* is one run of one numbered script (download a source, clean, train ...)
 `Status` remembers in <workdir>/status.json which steps finished and when; a
 step counts as done only if it finished *after* all the steps it depends on,
 so re-running an early step (say, downloading more text) automatically marks
-everything after it as "to do" again.
+everything after it as "to do" again. The one exception is the tokenizer: once
+it exists it is kept, so new data continues the current model (see plan()).
 
 Everything here is plain data in, plain data out, so it is unit-tested without
 starting a single process.
@@ -36,6 +37,7 @@ class Options:
     synthetic: bool = False
     llama_quantize: str | None = None  # path to llama-quantize, or None if not found
     train_extra: list[str] = field(default_factory=list)  # passed through to 06_train_model
+    keep_tokenizer: bool = True  # once built, new data doesn't rebuild it (see plan())
 
 
 @dataclass
@@ -99,7 +101,12 @@ def plan(lang: Language, opts: Options) -> list[Step]:
             "Train tokenizer",
             "04_train_tokenizer.py",
             ["--input", str(clean), "--model-prefix", str(tok_prefix)],
-            deps=["clean"],
+            # Once built, the tokenizer is kept when the data changes (a new
+            # source, a higher limit): a new tokenizer would make training start
+            # over, while the existing one can spell any word in sub-word pieces.
+            # Training then simply continues on the new data. To rebuild it on
+            # purpose: --redo tokenizer.
+            deps=[] if opts.keep_tokenizer and sp_model.is_file() else ["clean"],
         ),
         Step(
             "check",

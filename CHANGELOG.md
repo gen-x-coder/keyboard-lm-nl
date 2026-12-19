@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0] - 2026-12-19
+
+- Add data to a trained model: the tokenizer is now kept once it exists, so a new
+  source (or a higher limit) continues training the current model instead of
+  starting over. Rebuild it on purpose with `--redo tokenizer`.
+- Sources can be plain-text files on the web (`urls`, `.gz` allowed), and a
+  small source can be given more weight (`repeat`).
+- Dutch profile: Common Voice sentences added (short sentences written to be
+  read aloud, CC0).
+- A language profile given as a file path now also reaches the step scripts.
+
 ## [0.3.0] - 2026-12-17
 
 First public release.

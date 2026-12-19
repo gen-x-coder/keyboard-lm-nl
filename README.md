@@ -128,8 +128,31 @@ Everything lives in `work\<lang>\`:
 The app also handles two cases by itself:
 
 - **Changed input:** when an earlier step is redone, the steps after it are redone too.
-- **New tokenizer:** a rebuilt tokenizer makes training start over, because an old checkpoint
-  doesn't fit the new tokens.
+- **The tokenizer is kept:** once it exists, new data doesn't rebuild it, so training continues
+  from the current model. It can spell any word in sub-word pieces, so new words are no problem.
+  To rebuild it on purpose: `--redo tokenizer`. Training then starts over, because an old
+  checkpoint doesn't fit the new tokens.
+
+## Adding data to a trained model
+
+1. Add a `[[sources]]` entry to `languages/nl.toml`, or raise the `limit` of an existing one
+   (then also `--redo download:<key>`).
+2. Run the app with a higher step count, e.g. `python app.py --steps 150000 --max-hours 8`.
+
+The app downloads the new source, cleans and builds the autocorrect data again (about an hour),
+then continues training from the current model on the combined data.
+
+A source can also be plain-text files on the web, one sentence per line (`.gz` is fine):
+
+```toml
+[[sources]]
+key = "mytexts"
+urls = ["https://example.org/sentences.txt"]
+repeat = 3   # optional: give a small source more weight
+```
+
+Different *kinds* of text help most. The default model (~57M parameters) is close to full on web
+text, so more of the same adds little.
 
 Measure a model with `09_eval.py`:
 
@@ -192,4 +215,4 @@ ruff check .
 - **Code:** MIT, keeping the original copyright (see [LICENSE](LICENSE)).
 - **Released model weights:** CC BY-NC 4.0, like the Polish and German models.
 - **Training data** has its own licences: FineWeb-2 and C4 (ODC-By), Wikipedia (CC BY-SA),
-  OpenSubtitles. Mention them when you share a model.
+  OpenSubtitles, Common Voice (CC0). Mention them when you share a model.

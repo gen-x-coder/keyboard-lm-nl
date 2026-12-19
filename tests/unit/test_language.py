@@ -56,6 +56,11 @@ def test_name_defaults_to_code_and_optional_sections_may_be_missing():
         ({"sources": [{"key": "a", "path": "p", "field": "f"}] * 2}, "appears twice"),
         ({"sources": [{"key": "a", "path": "p", "field": "f", "limit": 0}]}, "positive"),
         ({"sources": [{"key": "a", "field": "f"}]}, "'path' is missing"),
+        ({"sources": [{"key": "a", "urls": []}]}, "non-empty list of web addresses"),
+        ({"sources": [{"key": "a", "urls": ["no-scheme.txt"]}]}, "web addresses"),
+        ({"sources": [{"key": "a", "path": "p", "urls": ["https://x/a.txt"]}]}, "not both"),
+        ({"sources": [{"key": "a", "path": "p", "field": "f", "repeat": 0}]}, "1 to 100"),
+        ({"sources": [{"key": "a", "path": "p", "field": "f", "repeat": 2.5}]}, "1 to 100"),
         ({"benchmarks": {"accents": "x"}}, "list"),
         ({"benchmarks": {"accents": [["a"]]}}, "not an [input, expected] pair"),
         ({"benchmarks": {"accents": [["cafe", "thé"]]}}, "not 'thé' without accents"),
@@ -116,3 +121,12 @@ def test_model_info_is_optional_and_parsed():
     info = {"description": "d", "author": "a", "license": "l"}
     assert _parse(model=info).model_info == info
     assert language.load("nl").model_info["author"] == "Lucas Bonsel"
+
+
+def test_url_source_with_repeat():
+    urls = ["https://x/a.txt", "https://x/b.gz"]
+    lang = _parse(sources=[{"key": "cv", "urls": urls, "repeat": 3}])
+    src = lang.sources["cv"]
+    assert src.path is None and src.text_field == "text"
+    assert src.urls == ("https://x/a.txt", "https://x/b.gz") and src.repeat == 3
+    assert _parse().sources["a"].urls == () and _parse().sources["a"].repeat == 1

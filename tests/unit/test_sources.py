@@ -21,7 +21,7 @@ def test_sources_registry_entries_are_streamable_specs():
     for key, src in sources.get_sources().items():
         assert src.key == key
         assert src.text_field
-        assert src.path
+        assert src.path or src.urls
         # The spec round-trips through iter_lines using its own declared field
         # (dotted fields like "translation.nl" become nested records).
         record: dict = {}

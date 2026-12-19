@@ -26,6 +26,7 @@ def test_plan_has_every_step_in_order(dutch, opts):
         "download:opensubtitles",
         "download:c4",
         "download:wikipedia",
+        "download:commonvoice",
         "clean",
         "tokenizer",
         "check",
@@ -120,7 +121,7 @@ def test_total_hint_sums_known_counts(dutch, opts):
     st = pl.Status(opts.workdir / "s.json")
     for i, key in enumerate(by["clean"].deps):
         st.record(key, pl.DONE, count=10 * (i + 1))
-    assert st.total_hint(by["clean"]) == 100
+    assert st.total_hint(by["clean"]) == 150  # 10+20+30+40+50
     st.record("download:c4", pl.DONE, count=None)  # adopted file: count unknown
     assert st.total_hint(by["clean"]) is None
     assert st.total_hint(by["tokenizer"]) is None  # no total_from
@@ -208,3 +209,28 @@ def test_rate_and_eta_use_a_sliding_window():
 
 def test_profile_is_active_dutch_by_default():
     assert language.active().code == "nl"
+
+
+def test_tokenizer_is_kept_once_built_so_new_data_continues_the_model(dutch, opts):
+    by = {s.key: s for s in pl.plan(dutch, opts)}
+    assert by["tokenizer"].deps == ["clean"]  # not built yet: built from the clean text
+
+    tok = opts.workdir / "data" / "tok" / "nl.model"
+    tok.parent.mkdir(parents=True)
+    tok.write_bytes(b"x")
+    steps = pl.plan(dutch, opts)
+    by = {s.key: s for s in steps}
+    assert by["tokenizer"].deps == []
+
+    status = pl.Status(opts.workdir / "status.json")
+    for i, key in enumerate(["tokenizer", "check", "xbu", "train"]):
+        status.record(key, pl.DONE, finished=100 + i)
+    status.record("clean", pl.DONE, finished=500)  # new data cleaned afterwards
+    assert status.is_done(by["tokenizer"]) and status.is_done(by["check"])
+    assert not status.is_done(by["xbu"])
+    status.record("xbu", pl.DONE, finished=600)
+    assert not status.is_done(by["train"])  # continues on the new data
+    assert pl.invalidate(status, steps, "clean") == ["clean", "xbu", "train", "convert", "quantize"]
+
+    rebuilt = pl.plan(dutch, pl.Options(workdir=opts.workdir, keep_tokenizer=False))
+    assert {s.key: s for s in rebuilt}["tokenizer"].deps == ["clean"]

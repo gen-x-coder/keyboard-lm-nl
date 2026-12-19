@@ -76,13 +76,21 @@ function_words = [
 "ca." = "circa"
 "evt." = "eventueel"
 
-# ── Data sources (Hugging Face) ─────────────────────────────────────────────
+# ── Data sources ────────────────────────────────────────────────────────────
 # key     : name in the app
 # path    : dataset on huggingface.co
 # config  : subset (language); leave out if there is none
 # field   : field holding the text; "a.b" for a field inside a field
 # limit   : how many lines the app downloads (leave out = all)
 # files   : (optional) only use this file of the dataset
+# urls    : instead of path/field: plain-text files on the web, one sentence
+#           per line (.gz is unpacked)
+# repeat  : (optional) write the lines this many times, to give a small
+#           source more weight (default 1)
+#
+# Adding a source later? Just run the app again: it downloads the new source,
+# cleans again and continues training the current model (the tokenizer is
+# kept). Give a higher --steps so training has room to learn the new text.
 [[sources]]
 key = "fineweb2"
 path = "HuggingFaceFW/fineweb-2"
@@ -109,6 +117,20 @@ path = "wikimedia/wikipedia"
 config = "20231101.nl"
 field = "text"
 limit = 3_000_000
+
+[[sources]]
+# Common Voice: short sentences written to be read aloud (CC0), ~318k lines,
+# many from European Parliament speeches. Plain-text files instead of a HF
+# dataset; pinned to one commit so a rerun gets the same text. Small next to
+# the web sources, so each sentence is written 3 times (`repeat`).
+key = "commonvoice"
+urls = [
+  "https://raw.githubusercontent.com/common-voice/common-voice/bc63ccd466ec9a4c507dc24c905162f81296e283/server/data/nl/sentence-collector.txt",
+  "https://raw.githubusercontent.com/common-voice/common-voice/bc63ccd466ec9a4c507dc24c905162f81296e283/server/data/nl/europarl.v7.txt",
+  "https://raw.githubusercontent.com/common-voice/common-voice/bc63ccd466ec9a4c507dc24c905162f81296e283/server/data/nl/danielsjf.txt",
+  "https://raw.githubusercontent.com/common-voice/common-voice/bc63ccd466ec9a4c507dc24c905162f81296e283/server/data/nl/pcmill.txt",
+]
+repeat = 3
 
 # ── Test cases for 09_eval ──────────────────────────────────────────────────
 # accents  : [typed without accents, correct word]. Pick words whose

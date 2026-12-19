@@ -7,7 +7,7 @@ packages = ["keyboard_lm", "cli"]
 
 [project]
 name = "keyboard-lm-nl"
-version = "0.3.0"
+version = "0.4.0"
 description = "Train next-word prediction and autocorrect models for FUTO Keyboard (GGUF): Dutch first, any Latin-script language via a profile."
 readme = "README.md"
 requires-python = ">=3.11"

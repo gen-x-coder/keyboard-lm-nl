@@ -33,16 +33,19 @@ class ProfileError(ValueError):
 
 @dataclass(frozen=True)
 class Source:
-    """A HuggingFace streaming dataset and the field its lines come from."""
+    """Where a source's lines come from: a HuggingFace streaming dataset (`path`)
+    or plain-text files on the web (`urls`, one sentence per line, .gz allowed)."""
 
     key: str  # name in the app / CLI
-    path: str  # HF dataset path, e.g. "allenai/c4"
+    path: str | None  # HF dataset path, e.g. "allenai/c4"; None for a `urls` source
     config: str | None  # HF config / subset name
     split: str
     text_field: str  # may be dotted, e.g. "translation.nl"
     trust_remote_code: bool = False
     data_files: str | None = None  # pin one file when a repo holds several
     limit: int | None = None  # default number of lines the app downloads
+    urls: tuple[str, ...] = ()  # plain-text files instead of a HF dataset
+    repeat: int = 1  # write the lines this many times (weight for a small source)
 
 
 @dataclass(frozen=True)
@@ -99,7 +102,7 @@ def _pairs(raw: object, where: str) -> tuple[tuple[str, str], ...]:
 
 def parse(data: Mapping, path: Path | None = None) -> Language:
     """Build a validated `Language` from a parsed TOML mapping."""
-    where = str(path) if path else "profiel"
+    where = str(path) if path else "profile"
     code = _req(data, "code", where)
     name = data.get("name", code)
 
@@ -131,15 +134,29 @@ def parse(data: Mapping, path: Path | None = None) -> Language:
         limit = raw.get("limit")
         if limit is not None and (not isinstance(limit, int) or limit <= 0):
             raise ProfileError(f"{w}: 'limit' must be a positive number")
+        repeat = raw.get("repeat", 1)
+        if not isinstance(repeat, int) or not 1 <= repeat <= 100:
+            raise ProfileError(f"{w}: 'repeat' must be a whole number from 1 to 100")
+        urls = raw.get("urls")
+        if urls is not None:
+            if not urls or not all(isinstance(u, str) and "://" in u for u in urls):
+                raise ProfileError(f"{w}: 'urls' must be a non-empty list of web addresses")
+            if "path" in raw:
+                raise ProfileError(f"{w}: give either 'path' or 'urls', not both")
+            src_path, text_field, urls = None, "text", tuple(urls)
+        else:
+            src_path, text_field, urls = _req(raw, "path", w), _req(raw, "field", w), ()
         sources[key] = Source(
             key=key,
-            path=_req(raw, "path", w),
+            path=src_path,
             config=raw.get("config"),
             split=raw.get("split", "train"),
-            text_field=_req(raw, "field", w),
+            text_field=text_field,
             trust_remote_code=bool(raw.get("trust_remote_code", False)),
             data_files=raw.get("files"),
             limit=limit,
+            urls=urls,
+            repeat=repeat,
         )
     if not sources:
         raise ProfileError(f"{where}: no [[sources]] given")
